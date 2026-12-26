@@ -61,24 +61,30 @@ export function createStack(width: number, height: number): World {
   return world;
 }
 
-/** A pyramid of boxes. */
+/** A pyramid of boxes, placed flush at rest so it holds its shape cleanly. */
 export function createPyramid(width: number, height: number): World {
-  const world = createWorld();
+  const world = new World({
+    gravity: GRAVITY,
+    fixedDelta: 1 / 60,
+    velocityIterations: 16,
+    linearDamping: 0.02,
+  });
   addGround(world, width, height);
-  const half = 26;
-  const rows = 6;
-  const spacing = half * 2 + 1;
+  const half = 28;
+  const full = half * 2;
+  const rows = 5;
+  const groundTop = height - 40;
   for (let row = 0; row < rows; row += 1) {
     const count = rows - row;
-    const rowY = height - 50 - row * spacing;
-    const rowStart = width / 2 - ((count - 1) * spacing) / 2;
+    const rowY = groundTop - half - row * full;
+    const rowStart = width / 2 - ((count - 1) * full) / 2;
     for (let i = 0; i < count; i += 1) {
       world.add(
         new Body({
-          position: new Vec2(rowStart + i * spacing, rowY),
+          position: new Vec2(rowStart + i * full, rowY),
           shape: new Box(half, half),
           restitution: 0,
-          friction: 0.8,
+          friction: 0.9,
         }),
       );
     }
