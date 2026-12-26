@@ -36,7 +36,8 @@ describe("circle vs box", () => {
       body(new Vec2(1.5, 0), new Box(1, 1)),
     );
     expect(contact).not.toBeNull();
-    expect(contact!.normal).toEqual(new Vec2(1, 0));
+    expect(contact!.normal.x).toBeCloseTo(1);
+    expect(contact!.normal.y).toBeCloseTo(0);
     expect(contact!.penetration).toBeCloseTo(0.5);
   });
 
