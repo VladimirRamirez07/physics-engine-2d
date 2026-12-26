@@ -25,6 +25,8 @@ export interface BodyOptions {
 }
 
 export class Body {
+  private static nextId = 0;
+  readonly id: number = Body.nextId++;
   position: Vec2;
   velocity: Vec2;
   force: Vec2;
@@ -85,7 +87,7 @@ export class Body {
   }
 
   /** Advance the body by dt seconds under its forces, gravity and optional damping. */
-  integrate(dt: number, gravity: Vec2, damping = 0): void {
+  integrate(dt: number, gravity: Vec2, damping = 0, angularDamping = 0): void {
     if (this.isStatic) {
       this.force = Vec2.zero();
       this.torque = 0;
@@ -96,7 +98,9 @@ export class Body {
     this.angularVelocity += this.torque * this.inverseInertia * dt;
     if (damping > 0) {
       this.velocity = this.velocity.scale(1 - damping);
-      this.angularVelocity *= 1 - damping;
+    }
+    if (angularDamping > 0) {
+      this.angularVelocity *= 1 - angularDamping;
     }
     this.position = this.position.add(this.velocity.scale(dt));
     this.angle += this.angularVelocity * dt;

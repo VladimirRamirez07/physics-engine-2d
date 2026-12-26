@@ -16,8 +16,9 @@ function createWorld(): World {
   return new World({
     gravity: GRAVITY,
     fixedDelta: 1 / 60,
-    velocityIterations: 12,
-    linearDamping: 0.02,
+    velocityIterations: 20,
+    linearDamping: 0.04,
+    angularDamping: 0.08,
   });
 }
 
@@ -37,45 +38,53 @@ export function createStack(width: number, height: number): World {
   const world = createWorld();
   addGround(world, width, height);
   const half = 30;
-  for (let i = 0; i < 6; i += 1) {
-    world.add(
-      new Body({
-        position: new Vec2(width / 2, height - 50 - i * (half * 2 + 1)),
-        shape: new Box(half, half),
-        restitution: 0,
-        friction: 0.7,
-      }),
-    );
+  const full = half * 2 + 1;
+  const cols = 3;
+  const rows = 4;
+  const groundTop = height - 40;
+  const startX = width / 2 - ((cols - 1) * full) / 2;
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      world.add(
+        new Body({
+          position: new Vec2(startX + col * full, groundTop - half - row * full),
+          shape: new Box(half, half),
+          restitution: 0,
+          friction: 0.9,
+        }),
+      );
+    }
   }
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 2; i += 1) {
     world.add(
       new Body({
-        position: new Vec2(width / 2 - 20 + i * 20, 60 + i * 40),
-        shape: new Circle(18),
+        position: new Vec2(width / 2 + 200 + i * 48, groundTop - 22),
+        shape: new Circle(22),
         restitution: 0.3,
-        friction: 0.4,
-        mass: 1.5,
+        friction: 0.5,
       }),
     );
   }
   return world;
 }
 
-/** A pyramid of boxes, placed flush at rest so it holds its shape cleanly. */
 export function createPyramid(width: number, height: number): World {
   const world = new World({
     gravity: GRAVITY,
     fixedDelta: 1 / 60,
-    velocityIterations: 16,
-    linearDamping: 0.02,
+    velocityIterations: 32,
+    linearDamping: 0.05,
+    angularDamping: 0.1,
   });
   addGround(world, width, height);
-  const half = 28;
-  const full = half * 2;
-  const rows = 5;
+  const half = 30;
+  const full = half * 2 + 1;
+  const base = 5;
   const groundTop = height - 40;
-  for (let row = 0; row < rows; row += 1) {
-    const count = rows - row;
+  // Rows shrink by two each level so every upper box rests squarely on the
+  // center of a lower box (aligned columns) instead of straddling a seam.
+  for (let row = 0; row * 2 < base; row += 1) {
+    const count = base - row * 2;
     const rowY = groundTop - half - row * full;
     const rowStart = width / 2 - ((count - 1) * full) / 2;
     for (let i = 0; i < count; i += 1) {
@@ -92,7 +101,6 @@ export function createPyramid(width: number, height: number): World {
   return world;
 }
 
-/** A rope of circles with a heavy box bob, plus free balls to knock around. */
 export function createRope(width: number, height: number): World {
   const world = createWorld();
   addGround(world, width, height);
