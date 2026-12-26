@@ -4,9 +4,62 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>physics-engine-2d</title>
+    <style>
+      :root {
+        --bg: #0b121c;
+        --panel: #16202e;
+        --line: #273344;
+        --text: #e7edf4;
+        --muted: #93a2b5;
+        --accent: #2bb3a3;
+        --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 28px 16px;
+      }
+      h1 { font-size: 20px; margin: 0; letter-spacing: 0.2px; }
+      .subtitle { color: var(--muted); font-size: 13.5px; margin: 0; }
+      #toolbar { display: flex; gap: 10px; }
+      #toolbar button {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 9px 16px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      #toolbar button:hover { border-color: var(--accent); background: #1c2838; }
+      canvas {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #0f1724;
+        cursor: grab;
+      }
+      canvas:active { cursor: grabbing; }
+      .hint { color: var(--muted); font-size: 12.5px; margin: 0; }
+    </style>
   </head>
   <body>
+    <div style="text-align: center;">
+      <h1>physics-engine-2d</h1>
+      <p class="subtitle">A 2D rigid-body physics engine built from scratch in TypeScript.</p>
+    </div>
+    <div id="toolbar"></div>
     <canvas id="scene" width="800" height="600"></canvas>
+    <p class="hint">Drag any body with the mouse. Switch scenes with the buttons above.</p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
