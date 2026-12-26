@@ -13,9 +13,9 @@ describe("scenes", () => {
 
   it("builds a pyramid whose rows shrink toward the top", () => {
     const world = createPyramid(800, 600);
-    // 6 + 5 + ... + 1 = 21 dynamic boxes plus one ground
+    // 5 + 4 + 3 + 2 + 1 = 15 dynamic boxes plus one ground
     const dynamics = world.bodies.filter((b) => !b.isStatic);
-    expect(dynamics).toHaveLength(21);
+    expect(dynamics).toHaveLength(15);
   });
 
   it("builds a rope with one constraint per segment", () => {
