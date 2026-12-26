@@ -15,7 +15,8 @@ const GRAVITY = new Vec2(0, 900);
 function createWorld(): World {
   return new World({
     gravity: GRAVITY,
-    fixedDelta: 1 / 60,
+    fixedDelta: 1 / 120,
+    maxSubSteps: 8,
     velocityIterations: 20,
     linearDamping: 0.04,
     angularDamping: 0.08,
@@ -71,7 +72,8 @@ export function createStack(width: number, height: number): World {
 export function createPyramid(width: number, height: number): World {
   const world = new World({
     gravity: GRAVITY,
-    fixedDelta: 1 / 60,
+    fixedDelta: 1 / 120,
+    maxSubSteps: 8,
     velocityIterations: 32,
     linearDamping: 0.05,
     angularDamping: 0.1,
