@@ -55,6 +55,12 @@ export class Vec2 {
   }
 
   /** The left-hand perpendicular vector. */
+  rotate(angle: number): Vec2 {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    return new Vec2(this.x * c - this.y * s, this.x * s + this.y * c);
+  }
+
   perp(): Vec2 {
     return new Vec2(-this.y, this.x);
   }
