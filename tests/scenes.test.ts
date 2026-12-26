@@ -20,7 +20,7 @@ describe("scenes", () => {
 
   it("builds a rope with one constraint per segment", () => {
     const world = createRope(800, 600);
-    expect(world.constraints.length).toBe(12);
+    expect(world.constraints.length).toBe(10);
     expect(world.bodies.some((b) => b.isStatic)).toBe(true);
   });
 

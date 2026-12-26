@@ -18,6 +18,7 @@ export interface WorldOptions {
   maxSubSteps?: number;
   velocityIterations?: number;
   constraintIterations?: number;
+  linearDamping?: number;
 }
 
 export class World {
@@ -28,6 +29,7 @@ export class World {
   readonly maxSubSteps: number;
   readonly velocityIterations: number;
   readonly constraintIterations: number;
+  readonly linearDamping: number;
   private accumulator = 0;
 
   constructor(options: WorldOptions = {}) {
@@ -36,6 +38,7 @@ export class World {
     this.maxSubSteps = options.maxSubSteps ?? 5;
     this.velocityIterations = options.velocityIterations ?? 8;
     this.constraintIterations = options.constraintIterations ?? 4;
+    this.linearDamping = options.linearDamping ?? 0;
   }
 
   add(body: Body): Body {
@@ -54,7 +57,7 @@ export class World {
       constraint.applyForces?.(this.fixedDelta);
     }
     for (const body of this.bodies) {
-      body.integrate(this.fixedDelta, this.gravity);
+      body.integrate(this.fixedDelta, this.gravity, this.linearDamping);
     }
     const pairs = detectCollisions(this.bodies);
     for (let iteration = 0; iteration < this.velocityIterations; iteration += 1) {

@@ -57,14 +57,17 @@ export class Body {
     this.force = this.force.add(force);
   }
 
-  /** Advance the body by dt seconds under its forces and the given gravity. */
-  integrate(dt: number, gravity: Vec2): void {
+  /** Advance the body by dt seconds under its forces, gravity and optional damping. */
+  integrate(dt: number, gravity: Vec2, damping = 0): void {
     if (this.isStatic) {
       this.force = Vec2.zero();
       return;
     }
     const acceleration = this.force.scale(this.inverseMass).add(gravity);
     this.velocity = this.velocity.add(acceleration.scale(dt));
+    if (damping > 0) {
+      this.velocity = this.velocity.scale(1 - damping);
+    }
     this.position = this.position.add(this.velocity.scale(dt));
     this.force = Vec2.zero();
   }
