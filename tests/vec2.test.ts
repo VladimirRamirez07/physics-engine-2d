@@ -40,4 +40,14 @@ describe("Vec2", () => {
     a.add(new Vec2(2, 2));
     expect(a).toEqual(new Vec2(1, 1));
   });
+
+  it("rotates by an angle", () => {
+    const r = new Vec2(1, 0).rotate(Math.PI / 2);
+    expect(r.x).toBeCloseTo(0);
+    expect(r.y).toBeCloseTo(1);
+    const back = new Vec2(0, 1).rotate(-Math.PI / 2);
+    expect(back.x).toBeCloseTo(1);
+    expect(back.y).toBeCloseTo(0);
+  });
+
 });

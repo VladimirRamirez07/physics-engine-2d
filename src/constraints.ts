@@ -8,6 +8,7 @@
  * as an immovable anchor.
  */
 import { Body } from "./body";
+import { Vec2 } from "./math/vec2";
 
 export interface Constraint {
   /** Forces applied before integration (springs). */
@@ -82,5 +83,46 @@ export class SpringConstraint implements Constraint {
     const force = direction.scale(magnitude);
     this.b.applyForce(force);
     this.a.applyForce(force.negate());
+  }
+}
+
+
+export class MouseConstraint implements Constraint {
+  public target: Vec2;
+
+  constructor(
+    public readonly body: Body,
+    /** Attachment point in the body's local frame (so torque follows the grab). */
+    public readonly localAnchor: Vec2,
+    target: Vec2,
+    /** Response frequency in rad/s (how snappy the drag feels). */
+    public readonly frequency = 9,
+    /** Damping ratio (1 = critically damped, no overshoot). */
+    public readonly dampingRatio = 1,
+  ) {
+    this.target = target;
+  }
+
+  /** World position of the grabbed point, following the body's rotation. */
+  worldAnchor(): Vec2 {
+    return this.body.position.add(this.localAnchor.rotate(this.body.angle));
+  }
+
+  applyForces(): void {
+    const anchor = this.worldAnchor();
+    // A mass-scaled, critically damped spring at the grabbed point. Scaling by
+    // mass makes the feel independent of body size; capping the TOTAL force
+    // (pull minus damping) keeps an explicit integrator from blowing up when
+    // the point whips around during a fast drag.
+    const stiffness = this.body.mass * this.frequency * this.frequency;
+    const damping = 2 * this.body.mass * this.dampingRatio * this.frequency;
+    const pull = this.target.sub(anchor).scale(stiffness);
+    const resist = this.body.velocityAtPoint(anchor).scale(damping);
+    let force = pull.sub(resist);
+    const maxForce = this.body.mass * 4000;
+    if (force.lengthSq() > maxForce * maxForce) {
+      force = force.normalize().scale(maxForce);
+    }
+    this.body.applyForceAtPoint(force, anchor);
   }
 }
