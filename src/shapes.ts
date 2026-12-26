@@ -41,6 +41,8 @@ export interface Shape {
   readonly kind: ShapeKind;
   /** The AABB of this shape centered at the given position. */
   aabb(center: Vec2): AABB;
+  /** Moment of inertia about the center for a body of the given mass. */
+  momentOfInertia(mass: number): number;
 }
 
 export class Circle implements Shape {
@@ -58,6 +60,10 @@ export class Circle implements Shape {
       new Vec2(center.x - r, center.y - r),
       new Vec2(center.x + r, center.y + r),
     );
+  }
+
+  momentOfInertia(mass: number): number {
+    return 0.5 * mass * this.radius * this.radius;
   }
 }
 
@@ -83,5 +89,11 @@ export class Box implements Shape {
       new Vec2(center.x - this.halfWidth, center.y - this.halfHeight),
       new Vec2(center.x + this.halfWidth, center.y + this.halfHeight),
     );
+  }
+
+  momentOfInertia(mass: number): number {
+    const width = this.halfWidth * 2;
+    const height = this.halfHeight * 2;
+    return (mass * (width * width + height * height)) / 12;
   }
 }
