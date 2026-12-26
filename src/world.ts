@@ -9,7 +9,8 @@
 import { Body } from "./body";
 import { detectCollisions } from "./collision";
 import { Vec2 } from "./math/vec2";
-import { correctPosition, resolveVelocity } from "./resolve";
+import { correctPosition } from "./resolve";
+import { ContactSolver } from "./solver";
 import type { Constraint } from "./constraints";
 
 export interface WorldOptions {
@@ -19,6 +20,7 @@ export interface WorldOptions {
   velocityIterations?: number;
   constraintIterations?: number;
   linearDamping?: number;
+  angularDamping?: number;
 }
 
 export class World {
@@ -30,7 +32,9 @@ export class World {
   readonly velocityIterations: number;
   readonly constraintIterations: number;
   readonly linearDamping: number;
+  readonly angularDamping: number;
   private accumulator = 0;
+  private solver = new ContactSolver();
 
   constructor(options: WorldOptions = {}) {
     this.gravity = options.gravity ?? new Vec2(0, 9.81);
@@ -39,6 +43,7 @@ export class World {
     this.velocityIterations = options.velocityIterations ?? 8;
     this.constraintIterations = options.constraintIterations ?? 4;
     this.linearDamping = options.linearDamping ?? 0;
+    this.angularDamping = options.angularDamping ?? 0;
   }
 
   add(body: Body): Body {
@@ -57,14 +62,10 @@ export class World {
       constraint.applyForces?.(this.fixedDelta);
     }
     for (const body of this.bodies) {
-      body.integrate(this.fixedDelta, this.gravity, this.linearDamping);
+      body.integrate(this.fixedDelta, this.gravity, this.linearDamping, this.angularDamping);
     }
     const pairs = detectCollisions(this.bodies);
-    for (let iteration = 0; iteration < this.velocityIterations; iteration += 1) {
-      for (const pair of pairs) {
-        resolveVelocity(pair.a, pair.b, pair.contact);
-      }
-    }
+    this.solver.solve(pairs, this.velocityIterations);
     for (const pair of pairs) {
       correctPosition(pair.a, pair.b, pair.contact);
     }
