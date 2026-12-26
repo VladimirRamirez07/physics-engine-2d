@@ -9,3 +9,4 @@ Thumbs.db
 
 # compiled TS output (Vite bundles instead)
 src/**/*.js
+tests/**/*.js
