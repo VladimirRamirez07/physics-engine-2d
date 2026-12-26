@@ -6,7 +6,7 @@
   "description": "A 2D rigid-body physics engine built from scratch in TypeScript",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
