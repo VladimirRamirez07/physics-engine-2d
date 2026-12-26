@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { Body } from "../src/body";
 import { Vec2 } from "../src/math/vec2";
+import { Box } from "../src/shapes";
 
 describe("Body", () => {
   it("is static with mass 0 or Infinity", () => {
@@ -37,5 +38,20 @@ describe("Body", () => {
     body.integrate(1, new Vec2(0, 10));
     expect(body.position).toEqual(new Vec2(1, 1));
     expect(body.velocity).toEqual(Vec2.zero());
+  });
+});
+
+describe("Body shape", () => {
+  it("defaults to a unit circle and reports its AABB", () => {
+    const body = new Body({ position: new Vec2(10, 10) });
+    const aabb = body.aabb();
+    expect(aabb.min).toEqual(new Vec2(9.5, 9.5));
+    expect(aabb.max).toEqual(new Vec2(10.5, 10.5));
+  });
+
+  it("uses a provided box shape for its AABB", () => {
+    const body = new Body({ position: new Vec2(0, 0), shape: new Box(2, 1) });
+    expect(body.aabb().min).toEqual(new Vec2(-2, -1));
+    expect(body.aabb().max).toEqual(new Vec2(2, 1));
   });
 });
