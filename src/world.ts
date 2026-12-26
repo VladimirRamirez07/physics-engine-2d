@@ -10,20 +10,24 @@ import { Body } from "./body";
 import { detectCollisions } from "./collision";
 import { Vec2 } from "./math/vec2";
 import { correctPosition, resolveVelocity } from "./resolve";
+import type { Constraint } from "./constraints";
 
 export interface WorldOptions {
   gravity?: Vec2;
   fixedDelta?: number;
   maxSubSteps?: number;
   velocityIterations?: number;
+  constraintIterations?: number;
 }
 
 export class World {
   bodies: Body[] = [];
+  constraints: Constraint[] = [];
   gravity: Vec2;
   readonly fixedDelta: number;
   readonly maxSubSteps: number;
   readonly velocityIterations: number;
+  readonly constraintIterations: number;
   private accumulator = 0;
 
   constructor(options: WorldOptions = {}) {
@@ -31,6 +35,7 @@ export class World {
     this.fixedDelta = options.fixedDelta ?? 1 / 60;
     this.maxSubSteps = options.maxSubSteps ?? 5;
     this.velocityIterations = options.velocityIterations ?? 8;
+    this.constraintIterations = options.constraintIterations ?? 4;
   }
 
   add(body: Body): Body {
@@ -38,8 +43,16 @@ export class World {
     return body;
   }
 
+  addConstraint(constraint: Constraint): Constraint {
+    this.constraints.push(constraint);
+    return constraint;
+  }
+
   /** Run exactly one fixed physics step: integrate, then detect and resolve. */
   step(): void {
+    for (const constraint of this.constraints) {
+      constraint.applyForces?.(this.fixedDelta);
+    }
     for (const body of this.bodies) {
       body.integrate(this.fixedDelta, this.gravity);
     }
@@ -51,6 +64,11 @@ export class World {
     }
     for (const pair of pairs) {
       correctPosition(pair.a, pair.b, pair.contact);
+    }
+    for (let iteration = 0; iteration < this.constraintIterations; iteration += 1) {
+      for (const constraint of this.constraints) {
+        constraint.solve?.();
+      }
     }
   }
 
